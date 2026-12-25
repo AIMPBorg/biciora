@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "Workshop": {
+      "title": "Workshop",
+      "description": "Bicycle workshop profile and operational settings",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "locale": { "type": "string", "maxLength": 10 },
+        "hourlyRate": { "type": "number" },
+        "aimpbCertified": { "type": "boolean" },
+        "aimpbCertCode": { "type": "string", "maxLength": 60 },
+        "isPublic": { "type": "boolean" },
+        "checklistTemplates": { "type": "array" },
+        "nextOrderNumber": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "name", "slug", "currency", "locale", "isPublic", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Workshop client record",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "workshopId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "workshopId", "name", "phone", "createdAt", "updatedAt"]
+    },
+    "Bike": {
+      "title": "Bike",
+      "description": "Customer bicycle or component (fork, shock, e-bike motor, wheel) tracked by serial number",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "workshopId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "maxLength": 40 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 100 },
+        "serialNumber": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 10 },
+        "color": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "workshopId", "customerId", "type", "brand", "model", "createdAt", "updatedAt"]
+    },
+    "ServiceCatalogItem": {
+      "title": "ServiceCatalogItem",
+      "description": "Workshop customizable service task with base price",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "workshopId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "basePrice": { "type": "number" },
+        "active": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "workshopId", "category", "name", "basePrice", "active", "createdAt", "updatedAt"]
+    },
+    "WorkOrder": {
+      "title": "WorkOrder",
+      "description": "Workshop service work order or quotation with tasks, technical setup, checklist, parts, and photos",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "workshopId": { "type": "string", "maxLength": 128 },
+        "workshopName": { "type": "string", "maxLength": 120 },
+        "orderNumber": { "type": "number" },
+        "trackingCode": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9-]+$" },
+        "isQuote": { "type": "boolean" },
+        "jobType": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "bikeId": { "type": "string", "maxLength": 128 },
+        "bikeBrand": { "type": "string", "maxLength": 80 },
+        "bikeModel": { "type": "string", "maxLength": 100 },
+        "bikeSerial": { "type": "string", "maxLength": 80 },
+        "bikeYear": { "type": "string", "maxLength": 10 },
+        "assignedMechanic": { "type": "string", "maxLength": 100 },
+        "suggestedDeliveryDate": { "type": "string", "maxLength": 32 },
+        "laborDiscountPct": { "type": "number" },
+        "billByHour": { "type": "boolean" },
+        "hoursWorked": { "type": "number" },
+        "hourlyRate": { "type": "number" },
+        "tasks": { "type": "array" },
+        "parts": { "type": "array" },
+        "checklist": { "type": "array" },
+        "forkSetup": { "type": "object" },
+        "shockSetup": { "type": "object" },
+        "motorSetup": { "type": "object" },
+        "mechanicNotes": { "type": "string", "maxLength": 3000 },
+        "proposedMaintenance": { "type": "string", "maxLength": 2000 },
+        "photos": { "type": "array" },
+        "subtotalServices": { "type": "number" },
+        "totalDiscounts": { "type": "number" },
+        "subtotalParts": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "depositAmount": { "type": "number" },
+        "finalBalance": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "ownerId",
+        "workshopId",
+        "orderNumber",
+        "trackingCode",
+        "jobType",
+        "status",
+        "customerName",
+        "bikeBrand",
+        "bikeModel",
+        "totalAmount",
+        "finalBalance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Public online appointment request created via server API and managed by the workshop owner",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "workshopId": { "type": "string", "maxLength": 128 },
+        "workshopName": { "type": "string", "maxLength": 120 },
+        "cyclistName": { "type": "string", "maxLength": 120 },
+        "cyclistPhone": { "type": "string", "maxLength": 40 },
+        "cyclistEmail": { "type": "string", "maxLength": 160 },
+        "bikeDescription": { "type": "string", "maxLength": 200 },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "workshopId", "cyclistName", "cyclistPhone", "bikeDescription", "preferredDate", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/workshops/{workshopId}": {
+      "schema": "Workshop",
+      "description": "Workshops owned by authenticated mechanics/administrators"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Workshop customers scoped by ownerId and workshopId"
+    },
+    "/bikes/{bikeId}": {
+      "schema": "Bike",
+      "description": "Bicycles and major components linked to customers and workshops"
+    },
+    "/serviceCatalog/{serviceId}": {
+      "schema": "ServiceCatalogItem",
+      "description": "Customizable service price list per workshop"
+    },
+    "/workOrders/{orderId}": {
+      "schema": "WorkOrder",
+      "description": "Active and historical work orders and quotations"
+    },
+    "/bookingRequests/{requestId}": {
+      "schema": "BookingRequest",
+      "description": "Public booking requests created server-side and reviewed by the workshop owner"
+    }
+  }
+}

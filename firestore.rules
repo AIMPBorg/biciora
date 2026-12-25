@@ -1,0 +1,332 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection workshops/{workshopId}: ownerId (string, immutable), name (string <= 120), slug (string <= 80, ^[a-z0-9-]+$), country/city/address/phone/whatsapp (strings), currency (enum), locale (es|pt|en), hourlyRate (number >= 0), aimpbCertified (bool), aimpbCertCode (string <= 60), isPublic (bool), checklistTemplates (list <= 40), nextOrderNumber (number >= 1), createdAt (string, immutable), updatedAt (string)
+// - Collection customers/{customerId}: ownerId (string, immutable), workshopId (string, immutable, verified parent), name (string <= 120), phone (string <= 40), email (string <= 160), notes (string <= 1000), createdAt (string, immutable), updatedAt (string)
+// - Collection bikes/{bikeId}: ownerId (string, immutable), workshopId (string, immutable, verified parent), customerId (string <= 128), customerName (string <= 120), type (enum), brand (string <= 80), model (string <= 100), serialNumber (string <= 80), year (string <= 10), color (string <= 60), notes (string <= 1000), createdAt (string, immutable), updatedAt (string)
+// - Collection serviceCatalog/{serviceId}: ownerId (string, immutable), workshopId (string, immutable, verified parent), category (enum), name (string <= 140), basePrice (number >= 0), active (bool), isCustom (bool), createdAt (string, immutable), updatedAt (string)
+// - Collection workOrders/{orderId}: ownerId (string, immutable), workshopId (string, immutable, verified parent), workshopName, orderNumber (>= 1), trackingCode (^[A-Z0-9-]+$), isQuote (bool), jobType (enum), status (enum), customer/bike fields, laborDiscountPct (0..100), billByHour, hoursWorked, hourlyRate, tasks (list <= 60), parts (list <= 60), checklist (list <= 40), optional forkSetup/shockSetup/motorSetup (maps <= 12 keys), mechanicNotes (<= 3000), proposedMaintenance (<= 2000), photos (list <= 6), totals (>= 0), createdAt (immutable), updatedAt
+// - Collection bookingRequests/{requestId}: server-created public booking requests (create/delete denied to clients); ownerId/workshopId immutable; owner can read and update only status (pending|confirmed|converted|declined) and updatedAt
+//
+// Access Matrix:
+// - workshops: get/list/delete: owner (resource.data.ownerId == request.auth.uid); create: authenticated owner with ownerId == request.auth.uid; update: owner with immutable ownerId, createdAt
+// - customers, bikes, serviceCatalog, workOrders: get/list/delete: owner (resource.data.ownerId == request.auth.uid); create: authenticated owner whose parent workshops/{workshopId} exists and belongs to request.auth.uid; update: owner with immutable ownerId, workshopId, createdAt
+// - bookingRequests: get/list: owner (resource.data.ownerId == request.auth.uid); create/delete: server only (false); update: owner updating only ['status', 'updatedAt']
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isCreatingOwnDoc() {
+      return isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function ownsParentWorkshop(workshopId) {
+      return workshopId is string
+        && workshopId.size() > 0
+        && workshopId.size() <= 128
+        && exists(/databases/$(database)/documents/workshops/$(workshopId))
+        && get(/databases/$(database)/documents/workshops/$(workshopId)).data.ownerId == request.auth.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStrLen(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNonNegNumber(val) {
+      return val is number && val >= 0;
+    }
+
+    function isValidLocale(val) {
+      return val is string && val in ['es', 'pt', 'en'];
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val in ['COP', 'CLP', 'MXN', 'ARS', 'PEN', 'BRL', 'UYU', 'USD', 'EUR'];
+    }
+
+    function isValidJobType(val) {
+      return val is string && val in ['bicycle', 'bike_sale', 'ebike_motor', 'shock', 'fork', 'wheel'];
+    }
+
+    function isValidOrderStatus(val) {
+      return val is string && val in ['created', 'in_progress', 'waiting_parts', 'ready', 'delivered', 'cancelled'];
+    }
+
+    function isValidCategory(val) {
+      return val is string && val in [
+        'combo', 'headset', 'brakes', 'fork', 'maintenance',
+        'ebike_motor', 'specific_points', 'wheels', 'shock',
+        'dropper_post', 'drivetrain'
+      ];
+    }
+
+    function isValidBookingStatus(val) {
+      return val is string && val in ['pending', 'confirmed', 'converted', 'declined'];
+    }
+
+    function isValidWorkshop(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'slug', 'country', 'city', 'address',
+          'phone', 'whatsapp', 'currency', 'locale', 'hourlyRate',
+          'aimpbCertified', 'aimpbCertCode', 'isPublic',
+          'checklistTemplates', 'nextOrderNumber', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'slug', 'country', 'city', 'address',
+          'phone', 'whatsapp', 'currency', 'locale', 'hourlyRate',
+          'aimpbCertified', 'aimpbCertCode', 'isPublic',
+          'checklistTemplates', 'nextOrderNumber', 'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.name, 1, 120)
+        && isStrLen(data.slug, 2, 80)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && isStrLen(data.country, 0, 80)
+        && isStrLen(data.city, 0, 80)
+        && isStrLen(data.address, 0, 200)
+        && isStrLen(data.phone, 0, 40)
+        && isStrLen(data.whatsapp, 0, 40)
+        && isValidCurrency(data.currency)
+        && isValidLocale(data.locale)
+        && isNonNegNumber(data.hourlyRate)
+        && data.aimpbCertified is bool
+        && isStrLen(data.aimpbCertCode, 0, 60)
+        && data.isPublic is bool
+        && data.checklistTemplates is list
+        && data.checklistTemplates.size() <= 40
+        && data.nextOrderNumber is number
+        && data.nextOrderNumber >= 1
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'ownerId', 'workshopId', 'name', 'phone', 'email', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'workshopId', 'name', 'phone', 'email', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.workshopId, 1, 128)
+        && isStrLen(data.name, 1, 120)
+        && isStrLen(data.phone, 1, 40)
+        && isStrLen(data.email, 0, 160)
+        && isStrLen(data.notes, 0, 1000)
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    function isValidBike(data) {
+      return data.keys().hasAll([
+          'ownerId', 'workshopId', 'customerId', 'customerName', 'type',
+          'brand', 'model', 'serialNumber', 'year', 'color', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'workshopId', 'customerId', 'customerName', 'type',
+          'brand', 'model', 'serialNumber', 'year', 'color', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.workshopId, 1, 128)
+        && isStrLen(data.customerId, 1, 128)
+        && isStrLen(data.customerName, 1, 120)
+        && isValidJobType(data.type)
+        && isStrLen(data.brand, 1, 80)
+        && isStrLen(data.model, 1, 100)
+        && isStrLen(data.serialNumber, 0, 80)
+        && isStrLen(data.year, 0, 10)
+        && isStrLen(data.color, 0, 60)
+        && isStrLen(data.notes, 0, 1000)
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    function isValidServiceCatalogItem(data) {
+      return data.keys().hasAll([
+          'ownerId', 'workshopId', 'category', 'name', 'basePrice', 'active', 'isCustom', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'workshopId', 'category', 'name', 'basePrice', 'active', 'isCustom', 'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.workshopId, 1, 128)
+        && isValidCategory(data.category)
+        && isStrLen(data.name, 1, 140)
+        && isNonNegNumber(data.basePrice)
+        && data.active is bool
+        && data.isCustom is bool
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    function isValidOptionalSetupMap(data, fieldName) {
+      return !(fieldName in data) || (data[fieldName] is map && data[fieldName].keys().size() <= 12);
+    }
+
+    function isValidWorkOrder(data) {
+      return data.keys().hasAll([
+          'ownerId', 'workshopId', 'workshopName', 'orderNumber', 'trackingCode',
+          'isQuote', 'jobType', 'status', 'customerId', 'customerName', 'customerPhone',
+          'bikeId', 'bikeBrand', 'bikeModel', 'bikeSerial', 'bikeYear',
+          'assignedMechanic', 'suggestedDeliveryDate', 'laborDiscountPct',
+          'billByHour', 'hoursWorked', 'hourlyRate', 'tasks', 'parts', 'checklist',
+          'mechanicNotes', 'proposedMaintenance', 'photos',
+          'subtotalServices', 'totalDiscounts', 'subtotalParts',
+          'totalAmount', 'depositAmount', 'finalBalance', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'workshopId', 'workshopName', 'orderNumber', 'trackingCode',
+          'isQuote', 'jobType', 'status', 'customerId', 'customerName', 'customerPhone',
+          'bikeId', 'bikeBrand', 'bikeModel', 'bikeSerial', 'bikeYear',
+          'assignedMechanic', 'suggestedDeliveryDate', 'laborDiscountPct',
+          'billByHour', 'hoursWorked', 'hourlyRate', 'tasks', 'parts', 'checklist',
+          'forkSetup', 'shockSetup', 'motorSetup',
+          'mechanicNotes', 'proposedMaintenance', 'photos',
+          'subtotalServices', 'totalDiscounts', 'subtotalParts',
+          'totalAmount', 'depositAmount', 'finalBalance', 'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.workshopId, 1, 128)
+        && isStrLen(data.workshopName, 1, 120)
+        && data.orderNumber is number && data.orderNumber >= 1
+        && isStrLen(data.trackingCode, 4, 32)
+        && data.trackingCode.matches('^[A-Z0-9-]+$')
+        && data.isQuote is bool
+        && isValidJobType(data.jobType)
+        && isValidOrderStatus(data.status)
+        && isStrLen(data.customerId, 0, 128)
+        && isStrLen(data.customerName, 1, 120)
+        && isStrLen(data.customerPhone, 0, 40)
+        && isStrLen(data.bikeId, 0, 128)
+        && isStrLen(data.bikeBrand, 1, 80)
+        && isStrLen(data.bikeModel, 1, 100)
+        && isStrLen(data.bikeSerial, 0, 80)
+        && isStrLen(data.bikeYear, 0, 10)
+        && isStrLen(data.assignedMechanic, 0, 100)
+        && isStrLen(data.suggestedDeliveryDate, 0, 32)
+        && data.laborDiscountPct is number && data.laborDiscountPct >= 0 && data.laborDiscountPct <= 100
+        && data.billByHour is bool
+        && isNonNegNumber(data.hoursWorked)
+        && isNonNegNumber(data.hourlyRate)
+        && data.tasks is list && data.tasks.size() <= 60
+        && data.parts is list && data.parts.size() <= 60
+        && data.checklist is list && data.checklist.size() <= 40
+        && isValidOptionalSetupMap(data, 'forkSetup')
+        && isValidOptionalSetupMap(data, 'shockSetup')
+        && isValidOptionalSetupMap(data, 'motorSetup')
+        && isStrLen(data.mechanicNotes, 0, 3000)
+        && isStrLen(data.proposedMaintenance, 0, 2000)
+        && data.photos is list && data.photos.size() <= 6
+        && isNonNegNumber(data.subtotalServices)
+        && isNonNegNumber(data.totalDiscounts)
+        && isNonNegNumber(data.subtotalParts)
+        && isNonNegNumber(data.totalAmount)
+        && isNonNegNumber(data.depositAmount)
+        && isNonNegNumber(data.finalBalance)
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    function isValidBookingRequest(data) {
+      return data.keys().hasAll([
+          'ownerId', 'workshopId', 'workshopName', 'cyclistName', 'cyclistPhone',
+          'cyclistEmail', 'bikeDescription', 'preferredDate', 'notes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'workshopId', 'workshopName', 'cyclistName', 'cyclistPhone',
+          'cyclistEmail', 'bikeDescription', 'preferredDate', 'notes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isStrLen(data.ownerId, 1, 128)
+        && isStrLen(data.workshopId, 1, 128)
+        && isStrLen(data.workshopName, 0, 120)
+        && isStrLen(data.cyclistName, 1, 120)
+        && isStrLen(data.cyclistPhone, 1, 40)
+        && isStrLen(data.cyclistEmail, 0, 160)
+        && isStrLen(data.bikeDescription, 1, 200)
+        && isStrLen(data.preferredDate, 4, 32)
+        && isStrLen(data.notes, 0, 1000)
+        && isValidBookingStatus(data.status)
+        && isStrLen(data.createdAt, 10, 64)
+        && isStrLen(data.updatedAt, 10, 64);
+    }
+
+    match /workshops/{workshopId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidWorkshop(request.resource.data)
+        && request.resource.data.nextOrderNumber == 1;
+      allow update: if isDocOwner()
+        && isValidWorkshop(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+    }
+
+    match /customers/{customerId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidCustomer(request.resource.data)
+        && ownsParentWorkshop(request.resource.data.workshopId);
+      allow update: if isDocOwner()
+        && isValidCustomer(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'workshopId', 'createdAt']);
+    }
+
+    match /bikes/{bikeId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidBike(request.resource.data)
+        && ownsParentWorkshop(request.resource.data.workshopId);
+      allow update: if isDocOwner()
+        && isValidBike(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'workshopId', 'createdAt']);
+    }
+
+    match /serviceCatalog/{serviceId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidServiceCatalogItem(request.resource.data)
+        && ownsParentWorkshop(request.resource.data.workshopId);
+      allow update: if isDocOwner()
+        && isValidServiceCatalogItem(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'workshopId', 'createdAt']);
+    }
+
+    match /workOrders/{orderId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidWorkOrder(request.resource.data)
+        && ownsParentWorkshop(request.resource.data.workshopId);
+      allow update: if isDocOwner()
+        && isValidWorkOrder(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'workshopId', 'createdAt']);
+    }
+
+    match /bookingRequests/{requestId} {
+      allow get, list: if isDocOwner();
+      allow create, delete: if false;
+      allow update: if isDocOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isValidBookingRequest(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'ownerId', 'workshopId', 'workshopName', 'cyclistName', 'cyclistPhone',
+          'cyclistEmail', 'bikeDescription', 'preferredDate', 'notes', 'createdAt'
+        ]);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
