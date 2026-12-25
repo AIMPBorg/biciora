@@ -58,19 +58,18 @@ export const CatalogView: React.FC<{
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-extrabold text-slate-900">{t.catalog.title}</h2>
-        <p className="text-sm text-slate-600">{t.catalog.subtitle}</p>
+        <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.catalog.title}</h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t.catalog.subtitle}</p>
       </div>
 
-      {/* Add new service */}
       <form
         onSubmit={handleAddService}
-        className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+        className="biciora-card p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5"
       >
         <select
           value={newCat}
           onChange={(e) => setNewCat(e.target.value as ServiceCategoryId)}
-          className="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+          className="sm:col-span-3 biciora-input px-3 py-2 text-sm"
         >
           {SERVICE_CATEGORY_ORDER.map((c) => (
             <option key={c} value={c}>
@@ -83,7 +82,7 @@ export const CatalogView: React.FC<{
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder={t.catalog.serviceName}
-          className="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="sm:col-span-5 biciora-input px-3 py-2 text-sm"
         />
         <input
           type="number"
@@ -91,29 +90,25 @@ export const CatalogView: React.FC<{
           value={newPrice}
           onChange={(e) => setNewPrice(e.target.value)}
           placeholder={`${t.catalog.basePrice} (${workshop.currency})`}
-          className="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="sm:col-span-2 biciora-input px-3 py-2 text-sm"
         />
-        <button
-          type="submit"
-          className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-biciora-600 hover:bg-biciora-700 text-white text-sm font-bold py-2"
-        >
+        <button type="submit" className="sm:col-span-2 biciora-btn-primary text-sm py-2">
           <Plus className="h-4 w-4" />
           {t.orders.add}
         </button>
       </form>
 
-      {/* Filter pills */}
       <div className="flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => setCatFilter('all')}
           className={`rounded-full px-3 py-1 text-xs font-bold transition ${
             catFilter === 'all'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200 text-slate-600'
+              ? 'bg-neon-400 text-carbon-950'
+              : 'bg-white dark:bg-carbon-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
           }`}
         >
-          {t.orders.allStatuses.replace('estados', 'sistemas')} ({catalog.length})
+          ({catalog.length})
         </button>
         {SERVICE_CATEGORY_ORDER.map((c) => (
           <button
@@ -122,8 +117,8 @@ export const CatalogView: React.FC<{
             onClick={() => setCatFilter(c)}
             className={`rounded-full px-3 py-1 text-xs font-bold transition ${
               catFilter === c
-                ? 'bg-biciora-600 text-white'
-                : 'bg-white border border-slate-200 text-slate-600'
+                ? 'bg-aimpb-500 text-white'
+                : 'bg-white dark:bg-carbon-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
             {t.categories[c]}
@@ -131,8 +126,7 @@ export const CatalogView: React.FC<{
         ))}
       </div>
 
-      {/* Editable service rows */}
-      <div className="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+      <div className="biciora-card divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
         {visible.map((item) => (
           <div
             key={item.id}
@@ -143,7 +137,7 @@ export const CatalogView: React.FC<{
                 type="checkbox"
                 checked={item.active}
                 onChange={(e) => updateCatalogItem(item.id, { active: e.target.checked })}
-                className="rounded text-biciora-600 h-4 w-4"
+                className="rounded text-neon-500 h-4 w-4"
               />
               <div className="flex-1">
                 <input
@@ -153,9 +147,9 @@ export const CatalogView: React.FC<{
                       updateCatalogItem(item.id, { name: e.target.value.trim() });
                     }
                   }}
-                  className="w-full font-medium text-slate-900 bg-transparent focus:bg-slate-50 rounded px-1.5 py-0.5 outline-none"
+                  className="w-full font-medium text-slate-900 dark:text-white bg-transparent focus:bg-slate-50 dark:focus:bg-carbon-950 rounded px-1.5 py-0.5 outline-none"
                 />
-                <span className="text-[11px] font-bold uppercase text-slate-400 px-1.5">
+                <span className="text-[11px] font-bold uppercase text-aimpb-600 dark:text-aimpb-400 px-1.5">
                   {t.categories[item.category]}
                 </span>
               </div>
@@ -172,12 +166,12 @@ export const CatalogView: React.FC<{
                     updateCatalogItem(item.id, { basePrice: val });
                   }
                 }}
-                className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-right font-mono text-sm"
+                className="w-28 biciora-input px-2.5 py-1.5 text-right font-mono text-sm"
               />
               <button
                 type="button"
                 onClick={() => deleteCatalogItem(item.id)}
-                className="p-1.5 text-slate-400 hover:text-red-600"
+                className="p-1.5 text-slate-400 hover:text-red-500"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -186,14 +180,15 @@ export const CatalogView: React.FC<{
         ))}
       </div>
 
-      {/* Default Checklist Editor */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+      <div className="biciora-card p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-slate-900">{t.catalog.checklistTitle}</h3>
+          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+            {t.catalog.checklistTitle}
+          </h3>
           <button
             type="button"
             onClick={handleSaveChecklist}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2"
+            className="biciora-btn-primary text-xs px-4 py-2"
           >
             <Save className="h-3.5 w-3.5" />
             {checkSaved ? t.settings.saved : t.catalog.saveChecklist}
@@ -204,13 +199,13 @@ export const CatalogView: React.FC<{
           {checkItems.map((label, idx) => (
             <div
               key={idx}
-              className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs"
+              className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-carbon-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs text-slate-700 dark:text-slate-300"
             >
               <span>{label}</span>
               <button
                 type="button"
                 onClick={() => setCheckItems((prev) => prev.filter((_, i) => i !== idx))}
-                className="text-slate-400 hover:text-red-600"
+                className="text-slate-400 hover:text-red-500"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -223,7 +218,7 @@ export const CatalogView: React.FC<{
             value={newCheck}
             onChange={(e) => setNewCheck(e.target.value)}
             placeholder={t.catalog.addCheckItem}
-            className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            className="flex-1 biciora-input px-3 py-2 text-xs"
           />
           <button
             type="button"
@@ -232,7 +227,7 @@ export const CatalogView: React.FC<{
               setCheckItems((prev) => [...prev, newCheck.trim()]);
               setNewCheck('');
             }}
-            className="rounded-xl bg-biciora-600 text-white text-xs font-bold px-4 py-2"
+            className="biciora-btn-secondary text-xs px-4 py-2"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -247,18 +242,17 @@ export const BookingsInboxView: React.FC<{
   onConvertToOrder: (booking: BookingRequest) => void;
 }> = ({ bookings, onConvertToOrder }) => {
   const { t } = useI18n();
-
   const sorted = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-extrabold text-slate-900">{t.bookings.title}</h2>
-        <p className="text-sm text-slate-600">{t.bookings.subtitle}</p>
+        <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.bookings.title}</h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t.bookings.subtitle}</p>
       </div>
 
       {sorted.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center text-sm text-slate-500">
+        <div className="biciora-card p-10 text-center text-sm text-slate-500 dark:text-slate-400">
           {t.bookings.empty}
         </div>
       ) : (
@@ -266,29 +260,33 @@ export const BookingsInboxView: React.FC<{
           {sorted.map((b) => (
             <div
               key={b.id}
-              className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="biciora-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-slate-900">{b.cyclistName}</span>
-                  <span className="text-xs font-mono text-slate-500">{b.cyclistPhone}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{b.cyclistName}</span>
+                  <span className="text-xs font-mono text-aimpb-600 dark:text-aimpb-400">
+                    {b.cyclistPhone}
+                  </span>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                       b.status === 'pending'
-                        ? 'bg-amber-100 text-amber-800'
+                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/30'
                         : b.status === 'confirmed'
-                          ? 'bg-blue-100 text-blue-800'
+                          ? 'bg-aimpb-500/15 text-aimpb-700 dark:text-aimpb-300 border border-aimpb-400/30'
                           : b.status === 'converted'
-                            ? 'bg-biciora-100 text-biciora-800'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-neon-400/20 text-neon-800 dark:text-neon-300 border border-neon-400/40'
+                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                     }`}
                   >
                     {t.bookings[b.status]}
                   </span>
                 </div>
-                <div className="text-sm text-slate-800 font-medium">{b.bikeDescription}</div>
-                <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
+                <div className="text-sm text-slate-800 dark:text-slate-200 font-medium">
+                  {b.bikeDescription}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-aimpb-400" />
                   <span>{b.preferredDate}</span>
                   {b.notes && <span>· {b.notes}</span>}
                 </div>
@@ -300,7 +298,7 @@ export const BookingsInboxView: React.FC<{
                     <button
                       type="button"
                       onClick={() => updateBookingStatus(b.id, 'confirmed')}
-                      className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2"
+                      className="biciora-btn-secondary text-xs px-3 py-2"
                     >
                       <Check className="h-3.5 w-3.5" />
                       {t.bookings.confirm}
@@ -308,7 +306,7 @@ export const BookingsInboxView: React.FC<{
                     <button
                       type="button"
                       onClick={() => updateBookingStatus(b.id, 'declined')}
-                      className="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold px-3 py-2"
+                      className="biciora-btn-ghost text-xs px-3 py-2"
                     >
                       {t.bookings.decline}
                     </button>
@@ -321,7 +319,7 @@ export const BookingsInboxView: React.FC<{
                       updateBookingStatus(b.id, 'converted');
                       onConvertToOrder(b);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-biciora-600 hover:bg-biciora-700 text-white text-xs font-bold px-3.5 py-2"
+                    className="biciora-btn-primary text-xs px-3.5 py-2"
                   >
                     <Wrench className="h-3.5 w-3.5" />
                     {t.bookings.createOrder}
@@ -373,42 +371,39 @@ export const WorkshopSettingsView: React.FC<{ workshop: Workshop }> = ({ worksho
   };
 
   return (
-    <form
-      onSubmit={handleSave}
-      className="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4"
-    >
-      <h2 className="text-xl font-extrabold text-slate-900">{t.settings.title}</h2>
+    <form onSubmit={handleSave} className="max-w-2xl biciora-card p-6 space-y-4">
+      <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.settings.title}</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.workshopName}
           </label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.slug}
           </label>
           <input
             required
             value={slug}
             onChange={(e) => setSlug(slugify(e.target.value))}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.country}
           </label>
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           >
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
@@ -418,53 +413,53 @@ export const WorkshopSettingsView: React.FC<{ workshop: Workshop }> = ({ worksho
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.city}
           </label>
           <input
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.address}
           </label>
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.phone}
           </label>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.whatsapp}
           </label>
           <input
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.currency}
           </label>
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           >
             {CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -474,7 +469,7 @@ export const WorkshopSettingsView: React.FC<{ workshop: Workshop }> = ({ worksho
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {t.onboarding.hourlyRate}
           </label>
           <input
@@ -482,20 +477,20 @@ export const WorkshopSettingsView: React.FC<{ workshop: Workshop }> = ({ worksho
             min="0"
             value={hourlyRate}
             onChange={(e) => setHourlyRate(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full biciora-input px-3.5 py-2.5 text-sm"
           />
         </div>
       </div>
 
-      <div className="rounded-2xl bg-blue-50/70 border border-blue-200 p-4 space-y-2.5">
-        <label className="flex items-center gap-2 text-sm font-bold text-blue-950 cursor-pointer">
+      <div className="rounded-2xl bg-aimpb-500/10 border border-aimpb-400/35 p-4 space-y-2.5">
+        <label className="flex items-center gap-2 text-sm font-bold text-aimpb-800 dark:text-aimpb-300 cursor-pointer">
           <input
             type="checkbox"
             checked={aimpbCertified}
             onChange={(e) => setAimpbCertified(e.target.checked)}
-            className="h-4 w-4 rounded text-blue-600"
+            className="h-4 w-4 rounded text-aimpb-500"
           />
-          <Award className="h-4 w-4 text-blue-700" />
+          <Award className="h-4 w-4 text-aimpb-500 dark:text-aimpb-400" />
           <span>{t.onboarding.aimpbCertified}</span>
         </label>
         {aimpbCertified && (
@@ -503,25 +498,22 @@ export const WorkshopSettingsView: React.FC<{ workshop: Workshop }> = ({ worksho
             value={aimpbCertCode}
             onChange={(e) => setAimpbCertCode(e.target.value)}
             placeholder={t.onboarding.aimpbCertCode}
-            className="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-sm"
+            className="w-full biciora-input px-3.5 py-2 text-sm"
           />
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
         <input
           type="checkbox"
           checked={isPublic}
           onChange={(e) => setIsPublic(e.target.checked)}
-          className="h-4 w-4 rounded text-biciora-600"
+          className="h-4 w-4 rounded text-neon-500"
         />
         <span>{t.onboarding.isPublic}</span>
       </label>
 
-      <button
-        type="submit"
-        className="inline-flex items-center gap-2 rounded-xl bg-biciora-600 hover:bg-biciora-700 text-white text-sm font-bold px-5 py-2.5"
-      >
+      <button type="submit" className="biciora-btn-primary text-sm px-5 py-2.5">
         <Save className="h-4 w-4" />
         <span>{saved ? t.settings.saved : t.settings.save}</span>
       </button>

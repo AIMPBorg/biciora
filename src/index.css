@@ -5,6 +5,28 @@
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+}
+
+@layer components {
+  .biciora-card {
+    @apply rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-carbon-900/90 dark:border-slate-800/90 dark:shadow-none;
+  }
+  .biciora-input {
+    @apply rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-aimpb-500 focus:ring-2 focus:ring-aimpb-500/20 outline-none dark:border-slate-700/90 dark:bg-carbon-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-neon-400 dark:focus:ring-neon-400/20;
+  }
+  .biciora-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-neon-400 hover:bg-neon-300 text-carbon-950 font-extrabold shadow-neon transition disabled:opacity-50;
+  }
+  .biciora-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-aimpb-500/15 hover:bg-aimpb-500/25 border border-aimpb-400/35 text-aimpb-700 dark:text-aimpb-300 font-bold transition;
+  }
+  .biciora-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 dark:border-slate-700 dark:hover:bg-carbon-800 dark:text-slate-200 font-semibold transition;
   }
 }
 
@@ -12,13 +34,17 @@
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: white !important;
+    color: #0f172a !important;
   }
   .print-container {
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: white !important;
+    color: #0f172a !important;
   }
 }

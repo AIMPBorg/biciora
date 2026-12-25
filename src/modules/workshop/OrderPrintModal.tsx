@@ -25,7 +25,7 @@ export const OrderPrintModal: React.FC<Props> = ({ workshop, order, onClose }) =
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-biciora-500 hover:bg-biciora-600 text-white text-xs font-bold px-3.5 py-2"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-neon-400 hover:bg-neon-300 text-carbon-950 text-xs font-extrabold px-3.5 py-2"
             >
               <Printer className="h-4 w-4" />
               {t.orders.print}
@@ -63,7 +63,7 @@ export const OrderPrintModal: React.FC<Props> = ({ workshop, order, onClose }) =
               <div className="text-xs uppercase font-bold text-slate-500">
                 {order.isQuote ? t.orders.quote : t.orders.order} #{order.orderNumber}
               </div>
-              <div className="text-lg font-mono font-black text-biciora-700">
+              <div className="text-lg font-mono font-black text-aimpb-700">
                 {order.trackingCode}
               </div>
               <div className="text-xs text-slate-500">{order.createdAt.slice(0, 10)}</div>
@@ -184,9 +184,9 @@ export const OrderPrintModal: React.FC<Props> = ({ workshop, order, onClose }) =
             </div>
           )}
           {order.proposedMaintenance && (
-            <div className="text-xs border border-biciora-200 bg-biciora-50/50 rounded-xl p-3">
-              <div className="font-bold mb-1 text-biciora-900">{t.orders.proposedSection}</div>
-              <p className="whitespace-pre-line text-biciora-900">{order.proposedMaintenance}</p>
+            <div className="text-xs border border-aimpb-200 bg-aimpb-50 rounded-xl p-3">
+              <div className="font-bold mb-1 text-aimpb-900">{t.orders.proposedSection}</div>
+              <p className="whitespace-pre-line text-aimpb-900">{order.proposedMaintenance}</p>
             </div>
           )}
 
@@ -226,7 +226,7 @@ export const OrderPrintModal: React.FC<Props> = ({ workshop, order, onClose }) =
                 </span>
               </div>
             )}
-            <div className="flex justify-between font-black text-base text-biciora-700">
+            <div className="flex justify-between font-black text-base text-neon-700">
               <span>{t.orders.finalBalance}</span>
               <span className="font-mono">
                 {formatMoney(order.finalBalance, workshop.currency, locale)}

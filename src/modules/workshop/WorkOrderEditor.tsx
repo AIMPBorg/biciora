@@ -171,7 +171,6 @@ export const WorkOrderEditor: React.FC<Props> = ({
   const [photos, setPhotos] = useState<string[]>(initialOrder?.photos || []);
   const [depositAmount, setDepositAmount] = useState(String(initialOrder?.depositAmount ?? 0));
 
-  // UI accordion states
   const [taskSearch, setTaskSearch] = useState('');
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
     maintenance: true,
@@ -280,7 +279,6 @@ export const WorkOrderEditor: React.FC<Props> = ({
     e.target.value = '';
   };
 
-  // Cost calculation
   const subtotalServices = useMemo(() => {
     const tasksSum = tasks.reduce((acc, tk) => acc + Number(tk.price || 0), 0);
     if (billByHour) {
@@ -392,11 +390,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="biciora-card overflow-hidden">
       {/* Top bar */}
-      <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+      <div className="flex items-center justify-between px-6 py-4 bg-carbon-950 border-b border-slate-800 text-white">
         <div>
-          <h2 className="text-lg font-extrabold">
+          <h2 className="text-lg font-black">
             {isEditing
               ? `${t.orders.edit} #${initialOrder?.orderNumber}`
               : isQuote
@@ -404,7 +402,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 : t.orders.newOrder}
           </h2>
           {initialOrder?.trackingCode && (
-            <span className="text-xs font-mono text-biciora-300">{initialOrder.trackingCode}</span>
+            <span className="text-xs font-mono text-neon-400">{initialOrder.trackingCode}</span>
           )}
         </div>
         <button
@@ -420,15 +418,15 @@ export const WorkOrderEditor: React.FC<Props> = ({
         {/* Job type selector */}
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {t.orders.jobTypePrompt}
             </h3>
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-aimpb-700 dark:text-aimpb-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isQuote}
                 onChange={(e) => setIsQuote(e.target.checked)}
-                className="rounded text-biciora-600"
+                className="rounded text-aimpb-500"
               />
               <span>{t.orders.quote}</span>
             </label>
@@ -441,8 +439,8 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 onClick={() => setJobType(jt)}
                 className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                   jobType === jt
-                    ? 'border-biciora-600 bg-biciora-50 text-biciora-800 ring-2 ring-biciora-500/20'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    ? 'border-neon-400 bg-neon-400/15 text-neon-800 dark:text-neon-300 shadow-neon'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-carbon-950 text-slate-600 dark:text-slate-300 hover:border-aimpb-400/40'
                 }`}
               >
                 {t.jobTypes[jt]}
@@ -453,9 +451,10 @@ export const WorkOrderEditor: React.FC<Props> = ({
 
         {/* Customer & Bike */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Customer */}
-          <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
-            <h3 className="text-sm font-bold text-slate-900">{t.orders.customerSection}</h3>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/70 dark:bg-carbon-950/60">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {t.orders.customerSection}
+            </h3>
             {customers.length > 0 && (
               <select
                 value={customerId}
@@ -469,7 +468,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                     setBikeId('');
                   }
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full biciora-input px-3 py-2 text-sm"
               >
                 <option value="">{t.orders.newCustomerInline}</option>
                 {customers.map((c) => (
@@ -481,56 +480,57 @@ export const WorkOrderEditor: React.FC<Props> = ({
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.customerName} *
                 </label>
                 <input
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.customerPhone}
                 </label>
                 <input
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="+57 300..."
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.mechanic}
                 </label>
                 <input
                   value={assignedMechanic}
                   onChange={(e) => setAssignedMechanic(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.delivery}
                 </label>
                 <input
                   type="date"
                   value={suggestedDeliveryDate}
                   onChange={(e) => setSuggestedDeliveryDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          {/* Bike / Component */}
-          <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
-            <h3 className="text-sm font-bold text-slate-900">{t.orders.bikeSection}</h3>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/70 dark:bg-carbon-950/60">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {t.orders.bikeSection}
+            </h3>
             {customerBikes.length > 0 && (
               <select
                 value={bikeId}
@@ -545,7 +545,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                     setBikeYear(found.year);
                   }
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full biciora-input px-3 py-2 text-sm"
               >
                 <option value="">{t.orders.selectBike}</option>
                 {customerBikes.map((b) => (
@@ -557,7 +557,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.brand} *
                 </label>
                 <input
@@ -565,11 +565,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
                   value={bikeBrand}
                   onChange={(e) => setBikeBrand(e.target.value)}
                   placeholder="Specialized / Trek / GW"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.model} *
                 </label>
                 <input
@@ -577,25 +577,25 @@ export const WorkOrderEditor: React.FC<Props> = ({
                   value={bikeModel}
                   onChange={(e) => setBikeModel(e.target.value)}
                   placeholder="Epic / Flamma / Marlin"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="w-full biciora-input px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t.orders.serial}
                 </label>
                 <div className="flex gap-1.5">
                   <input
                     value={bikeSerial}
                     onChange={(e) => setBikeSerial(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono"
+                    className="w-full biciora-input px-3 py-2 text-sm font-mono"
                   />
                   {serialHistory.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setShowSerialHistory((v) => !v)}
                       title={t.orders.viewHistory}
-                      className="px-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold flex items-center gap-1 shrink-0"
+                      className="biciora-btn-secondary px-2.5 text-xs shrink-0"
                     >
                       <History className="h-3.5 w-3.5" />
                       {serialHistory.length}
@@ -605,22 +605,24 @@ export const WorkOrderEditor: React.FC<Props> = ({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     {t.orders.year}
                   </label>
                   <input
                     value={bikeYear}
                     onChange={(e) => setBikeYear(e.target.value)}
                     placeholder="2025"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                    className="w-full biciora-input px-2.5 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    Estado
+                  </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as WorkOrderStatus)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-semibold"
+                    className="w-full biciora-input px-2 py-2 text-xs font-semibold"
                   >
                     {STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -633,16 +635,16 @@ export const WorkOrderEditor: React.FC<Props> = ({
             </div>
 
             {showSerialHistory && serialHistory.length > 0 && (
-              <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 space-y-1.5 text-xs">
-                <div className="font-bold text-blue-900">
+              <div className="rounded-xl bg-aimpb-500/10 border border-aimpb-400/30 p-3 space-y-1.5 text-xs">
+                <div className="font-bold text-aimpb-700 dark:text-aimpb-300">
                   {t.customers.history} ({bikeSerial})
                 </div>
                 {serialHistory.map((h) => (
-                  <div key={h.id} className="flex justify-between text-blue-800">
+                  <div key={h.id} className="flex justify-between text-slate-700 dark:text-slate-300">
                     <span>
                       #{h.orderNumber} · {h.createdAt.slice(0, 10)} · {h.tasks.length} tareas
                     </span>
-                    <span className="font-semibold">
+                    <span className="font-mono font-semibold text-neon-700 dark:text-neon-400">
                       {formatMoney(h.totalAmount, workshop.currency, locale)}
                     </span>
                   </div>
@@ -653,18 +655,19 @@ export const WorkOrderEditor: React.FC<Props> = ({
         </section>
 
         {/* Service Catalog & Tasks */}
-        <section className="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-extrabold text-slate-900">{t.orders.tasksSection}</h3>
-            <span className="text-xs font-bold bg-biciora-100 text-biciora-800 px-3 py-1 rounded-full">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              {t.orders.tasksSection}
+            </h3>
+            <span className="text-xs font-mono font-bold bg-neon-400/15 border border-neon-400/30 text-neon-800 dark:text-neon-300 px-3 py-1 rounded-full">
               {tasks.length} · {formatMoney(subtotalServices, workshop.currency, locale)}
             </span>
           </div>
 
-          {/* Discount & hourly billing */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-slate-50 dark:bg-carbon-950 border border-slate-200 dark:border-slate-800 p-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.orders.laborDiscount}
               </label>
               <input
@@ -673,18 +676,18 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 max="100"
                 value={laborDiscountPct}
                 onChange={(e) => setLaborDiscountPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className="w-full biciora-input px-3 py-1.5 text-sm"
               />
               <p className="text-[11px] text-slate-500 mt-0.5">{t.orders.laborDiscountHint}</p>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.orders.billByHour}
               </label>
               <select
                 value={billByHour ? 'yes' : 'no'}
                 onChange={(e) => setBillByHour(e.target.value === 'yes')}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className="w-full biciora-input px-3 py-1.5 text-sm"
               >
                 <option value="no">{t.common.no}</option>
                 <option value="yes">{t.common.yes}</option>
@@ -693,7 +696,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
             {billByHour && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t.orders.hoursWorked}
                   </label>
                   <input
@@ -702,11 +705,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
                     step="0.25"
                     value={hoursWorked}
                     onChange={(e) => setHoursWorked(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                    className="w-full biciora-input px-2.5 py-1.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t.orders.hourlyRate}
                   </label>
                   <input
@@ -714,23 +717,21 @@ export const WorkOrderEditor: React.FC<Props> = ({
                     min="0"
                     value={hourlyRate}
                     onChange={(e) => setHourlyRate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                    className="w-full biciora-input px-2.5 py-1.5 text-sm"
                   />
                 </div>
               </div>
             )}
           </div>
 
-          {/* Search catalog */}
           <input
             type="text"
             value={taskSearch}
             onChange={(e) => setTaskSearch(e.target.value)}
             placeholder={t.orders.searchTask}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            className="w-full biciora-input px-3.5 py-2 text-sm"
           />
 
-          {/* 11-category accordion */}
           <div className="space-y-2">
             {SERVICE_CATEGORY_ORDER.map((catId) => {
               const catItems = activeCatalog.filter((i) => i.category === catId);
@@ -739,33 +740,35 @@ export const WorkOrderEditor: React.FC<Props> = ({
               const isOpen = Boolean(openCategories[catId] || taskSearch.trim());
 
               return (
-                <div key={catId} className="rounded-xl border border-slate-200 overflow-hidden">
+                <div
+                  key={catId}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+                >
                   <button
                     type="button"
                     onClick={() =>
                       setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }))
                     }
-                    className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-left"
+                    className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-carbon-950 hover:bg-slate-100 dark:hover:bg-carbon-800 text-left"
                   >
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
                       {isOpen ? (
-                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                        <ChevronDown className="h-4 w-4 text-aimpb-400" />
                       ) : (
                         <ChevronRight className="h-4 w-4 text-slate-500" />
                       )}
                       {t.categories[catId]}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">
+                    <span className="text-xs font-mono font-bold text-slate-500 dark:text-neon-400">
                       {selectedCount}/{catItems.length}
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="p-3 space-y-3 bg-white">
-                      {/* Specialized technical setup forms inside Fork / Shock / Motor */}
+                    <div className="p-3 space-y-3 bg-white dark:bg-carbon-900/50">
                       {catId === 'fork' && (
-                        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                          <div className="text-xs font-bold text-slate-700">
+                        <div className="rounded-xl bg-aimpb-500/5 border border-aimpb-400/30 p-3 space-y-2">
+                          <div className="text-xs font-bold text-aimpb-700 dark:text-aimpb-300">
                             {t.orders.forkSetup}
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -775,7 +778,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setForkSetup({ ...forkSetup, serialNumber: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.brand}
@@ -783,7 +786,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setForkSetup({ ...forkSetup, brand: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.model}
@@ -791,45 +794,45 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setForkSetup({ ...forkSetup, model: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.psi}
                               value={forkSetup.psi}
                               onChange={(e) => setForkSetup({ ...forkSetup, psi: e.target.value })}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.lsc}
                               value={forkSetup.lsc}
                               onChange={(e) => setForkSetup({ ...forkSetup, lsc: e.target.value })}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.hsc}
                               value={forkSetup.hsc}
                               onChange={(e) => setForkSetup({ ...forkSetup, hsc: e.target.value })}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.lsr}
                               value={forkSetup.lsr}
                               onChange={(e) => setForkSetup({ ...forkSetup, lsr: e.target.value })}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.hsr}
                               value={forkSetup.hsr}
                               onChange={(e) => setForkSetup({ ...forkSetup, hsr: e.target.value })}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                           </div>
                         </div>
                       )}
 
                       {catId === 'shock' && (
-                        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                          <div className="text-xs font-bold text-slate-700">
+                        <div className="rounded-xl bg-aimpb-500/5 border border-aimpb-400/30 p-3 space-y-2">
+                          <div className="text-xs font-bold text-aimpb-700 dark:text-aimpb-300">
                             {t.orders.shockSetup}
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -839,7 +842,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, serialNumber: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.brand}
@@ -847,7 +850,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, brand: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.model}
@@ -855,7 +858,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, model: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.psi}
@@ -863,7 +866,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, psi: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.lsc}
@@ -871,7 +874,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, lsc: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.hsc}
@@ -879,7 +882,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, hsc: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.lsr}
@@ -887,7 +890,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, lsr: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.hsr}
@@ -895,15 +898,15 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setShockSetup({ ...shockSetup, hsr: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                           </div>
                         </div>
                       )}
 
                       {catId === 'ebike_motor' && (
-                        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                          <div className="text-xs font-bold text-slate-700">
+                        <div className="rounded-xl bg-aimpb-500/5 border border-aimpb-400/30 p-3 space-y-2">
+                          <div className="text-xs font-bold text-aimpb-700 dark:text-aimpb-300">
                             {t.orders.motorSetup}
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -913,7 +916,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setMotorSetup({ ...motorSetup, serialNumber: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.brand}
@@ -921,7 +924,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setMotorSetup({ ...motorSetup, brand: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.model}
@@ -929,7 +932,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setMotorSetup({ ...motorSetup, model: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                             <input
                               placeholder={t.orders.firmware}
@@ -937,7 +940,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               onChange={(e) =>
                                 setMotorSetup({ ...motorSetup, firmwareVersion: e.target.value })
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                              className="biciora-input px-2.5 py-1.5 text-xs"
                             />
                           </div>
                         </div>
@@ -951,8 +954,8 @@ export const WorkOrderEditor: React.FC<Props> = ({
                               key={item.id}
                               className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs cursor-pointer transition ${
                                 checked
-                                  ? 'border-biciora-500 bg-biciora-50/70 text-slate-900 font-semibold'
-                                  : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                                  ? 'border-neon-400 bg-neon-400/15 text-slate-900 dark:text-white font-semibold'
+                                  : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-carbon-800 text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               <span className="flex items-center gap-2">
@@ -960,11 +963,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
                                   type="checkbox"
                                   checked={checked}
                                   onChange={() => toggleCatalogTask(item)}
-                                  className="rounded text-biciora-600 h-4 w-4"
+                                  className="rounded text-neon-500 h-4 w-4"
                                 />
                                 <span>{item.name}</span>
                               </span>
-                              <span className="font-mono font-bold text-slate-600 shrink-0">
+                              <span className="font-mono font-bold text-slate-600 dark:text-neon-300 shrink-0">
                                 {formatMoney(item.basePrice, workshop.currency, locale)}
                               </span>
                             </label>
@@ -978,14 +981,15 @@ export const WorkOrderEditor: React.FC<Props> = ({
             })}
           </div>
 
-          {/* Add custom task */}
-          <div className="rounded-xl border border-dashed border-slate-300 p-3.5 space-y-2.5">
-            <div className="text-xs font-bold text-slate-700">{t.orders.addCustomTask}</div>
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-3.5 space-y-2.5">
+            <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              {t.orders.addCustomTask}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <select
                 value={customTaskCat}
                 onChange={(e) => setCustomTaskCat(e.target.value as ServiceCategoryId)}
-                className="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
+                className="sm:col-span-3 biciora-input px-2.5 py-2 text-xs"
               >
                 {SERVICE_CATEGORY_ORDER.map((c) => (
                   <option key={c} value={c}>
@@ -997,7 +1001,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={customTaskName}
                 onChange={(e) => setCustomTaskName(e.target.value)}
                 placeholder={t.orders.customTaskName}
-                className="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                className="sm:col-span-5 biciora-input px-3 py-2 text-xs"
               />
               <input
                 type="number"
@@ -1005,12 +1009,12 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={customTaskPrice}
                 onChange={(e) => setCustomTaskPrice(e.target.value)}
                 placeholder={t.orders.customTaskPrice}
-                className="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                className="sm:col-span-2 biciora-input px-3 py-2 text-xs"
               />
               <button
                 type="button"
                 onClick={addCustomTask}
-                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2"
+                className="sm:col-span-2 biciora-btn-secondary text-xs px-3 py-2"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t.orders.add}
@@ -1018,15 +1022,14 @@ export const WorkOrderEditor: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Selected tasks editable list */}
           {tasks.length > 0 && (
             <div className="space-y-1.5">
               {tasks.map((tk) => (
                 <div
                   key={tk.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-carbon-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs"
                 >
-                  <label className="flex items-center gap-2 font-medium text-slate-800 cursor-pointer">
+                  <label className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tk.completed}
@@ -1037,7 +1040,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                           ),
                         )
                       }
-                      className="rounded text-biciora-600 h-4 w-4"
+                      className="rounded text-neon-500 h-4 w-4"
                     />
                     <span className={tk.completed ? 'line-through text-slate-400' : ''}>
                       {tk.name}
@@ -1055,12 +1058,12 @@ export const WorkOrderEditor: React.FC<Props> = ({
                           ),
                         )
                       }
-                      className="w-24 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right font-mono"
+                      className="w-24 biciora-input px-2 py-1 text-right font-mono"
                     />
                     <button
                       type="button"
                       onClick={() => setTasks((prev) => prev.filter((item) => item.id !== tk.id))}
-                      className="p-1 text-slate-400 hover:text-red-600"
+                      className="p-1 text-slate-400 hover:text-red-500"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -1073,15 +1076,16 @@ export const WorkOrderEditor: React.FC<Props> = ({
 
         {/* Parts & Checklist */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Parts */}
-          <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">{t.orders.partsSection}</h3>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {t.orders.partsSection}
+            </h3>
             <div className="grid grid-cols-12 gap-2">
               <input
                 value={newPartName}
                 onChange={(e) => setNewPartName(e.target.value)}
                 placeholder={t.orders.partName}
-                className="col-span-6 rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                className="col-span-6 biciora-input px-2.5 py-2 text-xs"
               />
               <input
                 type="number"
@@ -1089,7 +1093,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={newPartQty}
                 onChange={(e) => setNewPartQty(e.target.value)}
                 placeholder={t.orders.qty}
-                className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs text-center"
+                className="col-span-2 biciora-input px-2 py-2 text-xs text-center"
               />
               <input
                 type="number"
@@ -1097,12 +1101,12 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={newPartPrice}
                 onChange={(e) => setNewPartPrice(e.target.value)}
                 placeholder={t.orders.unitPrice}
-                className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs"
+                className="col-span-2 biciora-input px-2 py-2 text-xs"
               />
               <button
                 type="button"
                 onClick={addPart}
-                className="col-span-2 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center"
+                className="col-span-2 biciora-btn-secondary text-xs"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -1112,19 +1116,19 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 {parts.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-carbon-950 px-3 py-2 text-xs"
                   >
-                    <span>
+                    <span className="text-slate-700 dark:text-slate-200">
                       {p.name} × {p.qty}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold">
+                      <span className="font-mono font-bold text-slate-800 dark:text-neon-300">
                         {formatMoney(p.qty * p.unitPrice, workshop.currency, locale)}
                       </span>
                       <button
                         type="button"
                         onClick={() => setParts((prev) => prev.filter((item) => item.id !== p.id))}
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-slate-400 hover:text-red-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1135,14 +1139,15 @@ export const WorkOrderEditor: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Checklist */}
-          <div className="rounded-2xl border border-slate-200 p-4 space-y-2.5">
-            <h3 className="text-sm font-bold text-slate-900">{t.orders.checklistSection}</h3>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {t.orders.checklistSection}
+            </h3>
             <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
               {checklist.map((item) => (
                 <label
                   key={item.id}
-                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-slate-50 text-xs text-slate-700 cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-carbon-800 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -1152,7 +1157,7 @@ export const WorkOrderEditor: React.FC<Props> = ({
                         prev.map((c) => (c.id === item.id ? { ...c, checked: e.target.checked } : c)),
                       )
                     }
-                    className="rounded text-biciora-600 h-4 w-4"
+                    className="rounded text-neon-500 h-4 w-4"
                   />
                   <span>{item.label}</span>
                 </label>
@@ -1161,11 +1166,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* Notes, Proposed maintenance & Photos */}
+        {/* Notes, Proposed maintenance, Photos & Cost summary */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 {t.orders.notesSection}
               </label>
               <textarea
@@ -1173,11 +1178,11 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={mechanicNotes}
                 onChange={(e) => setMechanicNotes(e.target.value)}
                 placeholder={t.orders.notesPlaceholder}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 {t.orders.proposedSection}
               </label>
               <textarea
@@ -1185,14 +1190,16 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 value={proposedMaintenance}
                 onChange={(e) => setProposedMaintenance(e.target.value)}
                 placeholder={t.orders.proposedPlaceholder}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700">{t.orders.photosSection}</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {t.orders.photosSection}
+                </label>
                 {photos.length < 6 && (
-                  <label className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <label className="biciora-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                     <Camera className="h-3.5 w-3.5" />
                     <span>{t.orders.uploadPhoto}</span>
                     <input
@@ -1212,12 +1219,12 @@ export const WorkOrderEditor: React.FC<Props> = ({
                       <img
                         src={src}
                         alt={`Photo ${idx + 1}`}
-                        className="h-20 w-full object-cover rounded-xl border border-slate-200"
+                        className="h-20 w-full object-cover rounded-xl border border-slate-200 dark:border-slate-700"
                       />
                       <button
                         type="button"
                         onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                        className="absolute top-1 right-1 bg-slate-900/75 text-white rounded-full p-1"
+                        className="absolute top-1 right-1 bg-carbon-950/80 text-white rounded-full p-1"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -1228,14 +1235,13 @@ export const WorkOrderEditor: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Cost summary */}
-          <div className="rounded-2xl bg-slate-900 text-white p-5 space-y-3 h-fit">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl bg-carbon-950 border border-slate-800 text-white p-5 space-y-3 h-fit">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-aimpb-400">
               {t.orders.summarySection}
             </h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-300">{t.orders.subtotalServices}</span>
+                <span className="text-slate-400">{t.orders.subtotalServices}</span>
                 <span className="font-mono">
                   {formatMoney(subtotalServices, workshop.currency, locale)}
                 </span>
@@ -1249,28 +1255,28 @@ export const WorkOrderEditor: React.FC<Props> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-300">{t.orders.subtotalParts}</span>
+                <span className="text-slate-400">{t.orders.subtotalParts}</span>
                 <span className="font-mono">
                   {formatMoney(subtotalParts, workshop.currency, locale)}
                 </span>
               </div>
-              <div className="border-t border-slate-700 pt-2 flex justify-between font-bold text-base">
+              <div className="border-t border-slate-800 pt-2 flex justify-between font-bold text-base">
                 <span>{t.orders.totalAmount}</span>
                 <span className="font-mono">
                   {formatMoney(totalAmount, workshop.currency, locale)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3 pt-1">
-                <span className="text-slate-300">{t.orders.depositAmount}</span>
+                <span className="text-slate-400">{t.orders.depositAmount}</span>
                 <input
                   type="number"
                   min="0"
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-32 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-right font-mono text-white text-sm"
+                  className="w-32 rounded-lg bg-carbon-900 border border-slate-700 px-3 py-1.5 text-right font-mono text-white text-sm"
                 />
               </div>
-              <div className="border-t border-slate-700 pt-3 flex justify-between items-center text-lg font-extrabold text-biciora-400">
+              <div className="border-t border-slate-800 pt-3 flex justify-between items-center text-lg font-black text-neon-400">
                 <span>{t.orders.finalBalance}</span>
                 <span className="font-mono">
                   {formatMoney(finalBalance, workshop.currency, locale)}
@@ -1279,7 +1285,10 @@ export const WorkOrderEditor: React.FC<Props> = ({
             </div>
 
             {error && (
-              <div role="alert" className="rounded-xl bg-red-500/20 border border-red-400/40 p-2.5 text-xs text-red-200">
+              <div
+                role="alert"
+                className="rounded-xl bg-red-500/20 border border-red-400/40 p-2.5 text-xs text-red-200"
+              >
                 {error}
               </div>
             )}
@@ -1288,14 +1297,14 @@ export const WorkOrderEditor: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-sm font-semibold py-3"
+                className="flex-1 rounded-xl border border-slate-700 hover:bg-carbon-800 text-slate-200 text-sm font-semibold py-3"
               >
                 {t.orders.cancel}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-biciora-500 hover:bg-biciora-600 text-white text-sm font-bold py-3 transition disabled:opacity-50"
+                className="flex-1 biciora-btn-primary text-sm py-3"
               >
                 <Save className="h-4 w-4" />
                 <span>{saving ? t.common.loading : t.orders.saveOrder}</span>

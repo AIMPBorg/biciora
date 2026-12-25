@@ -65,21 +65,25 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
 
   return (
     <div className="max-w-2xl mx-auto py-4">
-      <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="biciora-card p-6 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-biciora-100 text-biciora-700 flex items-center justify-center shrink-0">
+          <div className="h-12 w-12 rounded-2xl bg-neon-400 text-carbon-950 flex items-center justify-center shrink-0 shadow-neon">
             <Wrench className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">{t.onboarding.title}</h1>
-            <p className="text-sm text-slate-600 mt-1">{t.onboarding.subtitle}</p>
+            <h1 className="text-2xl font-black text-slate-900 dark:text-white">
+              {t.onboarding.title}
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              {t.onboarding.subtitle}
+            </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.workshopName} *
               </label>
               <input
@@ -87,16 +91,18 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="Ej. Taller Colombia en Bicicleta"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.slug} *
               </label>
-              <div className="flex items-center rounded-xl border border-slate-300 overflow-hidden bg-slate-50">
-                <span className="px-3 text-xs text-slate-500 font-mono">/booking/</span>
+              <div className="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-carbon-950">
+                <span className="px-3 text-xs text-aimpb-600 dark:text-aimpb-400 font-mono">
+                  /booking/
+                </span>
                 <input
                   required
                   value={slug}
@@ -105,19 +111,19 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
                     setSlug(slugify(e.target.value));
                   }}
                   placeholder="colombia-en-bicicleta"
-                  className="flex-1 bg-white px-3 py-2.5 text-sm font-mono outline-none"
+                  className="flex-1 bg-white dark:bg-carbon-900 text-slate-900 dark:text-white px-3 py-2.5 text-sm font-mono outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.country}
               </label>
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               >
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
@@ -128,60 +134,60 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.city}
               </label>
               <input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Bogotá / Santiago / São Paulo"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.address}
               </label>
               <input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.phone}
               </label>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+57 300 000 0000"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.whatsapp}
               </label>
               <input
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="+573000000000"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.currency}
               </label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -192,7 +198,7 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 {t.onboarding.hourlyRate}
               </label>
               <input
@@ -201,20 +207,20 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
                 step="any"
                 value={hourlyRate}
                 onChange={(e) => setHourlyRate(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                className="w-full biciora-input px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl bg-blue-50/70 border border-blue-200 p-4 space-y-3">
-            <label className="flex items-center gap-2.5 text-sm font-bold text-blue-950 cursor-pointer">
+          <div className="rounded-2xl bg-aimpb-500/10 border border-aimpb-400/35 p-4 space-y-3">
+            <label className="flex items-center gap-2.5 text-sm font-bold text-aimpb-800 dark:text-aimpb-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={aimpbCertified}
                 onChange={(e) => setAimpbCertified(e.target.checked)}
-                className="h-4 w-4 rounded text-blue-600"
+                className="h-4 w-4 rounded text-aimpb-500"
               />
-              <Award className="h-4 w-4 text-blue-700" />
+              <Award className="h-4 w-4 text-aimpb-500 dark:text-aimpb-400" />
               <span>{t.onboarding.aimpbCertified}</span>
             </label>
             {aimpbCertified && (
@@ -222,32 +228,31 @@ export const WorkshopOnboarding: React.FC<Props> = ({ ownerId }) => {
                 value={aimpbCertCode}
                 onChange={(e) => setAimpbCertCode(e.target.value)}
                 placeholder={t.onboarding.aimpbCertCode}
-                className="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-sm"
+                className="w-full biciora-input px-3.5 py-2 text-sm"
               />
             )}
           </div>
 
-          <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
             <input
               type="checkbox"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
-              className="h-4 w-4 rounded text-biciora-600"
+              className="h-4 w-4 rounded text-neon-500"
             />
             <span>{t.onboarding.isPublic}</span>
           </label>
 
           {error && (
-            <div role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+            <div
+              role="alert"
+              className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-600 dark:text-red-300"
+            >
               {error}
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-biciora-600 hover:bg-biciora-700 text-white font-bold py-3.5 shadow-md transition disabled:opacity-50"
-          >
+          <button type="submit" disabled={saving} className="w-full biciora-btn-primary py-3.5 text-sm">
             <CheckCircle2 className="h-5 w-5" />
             <span>{saving ? t.common.loading : t.onboarding.createBtn}</span>
           </button>

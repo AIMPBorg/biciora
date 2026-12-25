@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, LogOut, MapPin, Search, Wrench } from 'lucide-react';
+import { ExternalLink, LogOut, MapPin, Moon, Search, Sun, Wrench } from 'lucide-react';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
+import { ThemeProvider, useTheme } from './modules/theme/ThemeContext';
 import { AuthProvider, useAuth } from './modules/auth/AuthContext';
 import { BicioraLogo } from './components/BicioraLogo';
 import { LandingView } from './modules/public-portal/LandingView';
@@ -35,6 +36,7 @@ function parseLocation(): RouteState {
 
 const AppShell: React.FC = () => {
   const { locale, setLocale, t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const { user, signIn, signOut, signingIn, needsStandaloneBrowser, standaloneUrl, authError } =
     useAuth();
   const [route, setRoute] = useState<RouteState>(parseLocation);
@@ -58,9 +60,9 @@ const AppShell: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900 dark:bg-carbon-950 dark:text-slate-100 transition-colors duration-200">
       {/* Top Navbar */}
-      <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-carbon-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/90">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button type="button" onClick={() => navigate({ view: 'home' })} className="text-left">
             <BicioraLogo compact />
@@ -72,8 +74,8 @@ const AppShell: React.FC = () => {
               onClick={() => navigate({ view: 'workshop' })}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 route.view === 'workshop'
-                  ? 'bg-biciora-50 text-biciora-700'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-neon-400/15 text-neon-700 dark:text-neon-400 border border-neon-500/30'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-carbon-800'
               }`}
             >
               <Wrench className="h-4 w-4" />
@@ -84,8 +86,8 @@ const AppShell: React.FC = () => {
               onClick={() => navigate({ view: 'tracker' })}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 route.view === 'tracker'
-                  ? 'bg-biciora-50 text-biciora-700'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-aimpb-500/15 text-aimpb-700 dark:text-aimpb-400 border border-aimpb-400/30'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-carbon-800'
               }`}
             >
               <Search className="h-4 w-4" />
@@ -96,8 +98,8 @@ const AppShell: React.FC = () => {
               onClick={() => navigate({ view: 'directory' })}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 route.view === 'directory'
-                  ? 'bg-biciora-50 text-biciora-700'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-aimpb-500/15 text-aimpb-700 dark:text-aimpb-400 border border-aimpb-400/30'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-carbon-800'
               }`}
             >
               <MapPin className="h-4 w-4" />
@@ -106,15 +108,27 @@ const AppShell: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Theme toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-carbon-900 dark:text-neon-400 dark:hover:bg-carbon-800 transition"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             {/* ES / PT / EN switcher */}
-            <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
+            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-carbon-900 border border-slate-200 dark:border-slate-800 p-0.5 text-[11px] font-bold">
               {(['es', 'pt', 'en'] as Locale[]).map((l) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => setLocale(l)}
                   className={`px-2 py-1 rounded-lg uppercase transition ${
-                    locale === l ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                    locale === l
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-aimpb-500/20 dark:text-aimpb-300'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   {l}
@@ -127,13 +141,13 @@ const AppShell: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'workshop' })}
-                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800"
+                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-carbon-900 dark:border dark:border-slate-800 dark:hover:bg-carbon-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
                 >
                   {user.photoURL && (
                     <img
                       src={user.photoURL}
                       alt=""
-                      className="h-5 w-5 rounded-full"
+                      className="h-5 w-5 rounded-full ring-1 ring-neon-400/50"
                       referrerPolicy="no-referrer"
                     />
                   )}
@@ -142,7 +156,7 @@ const AppShell: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600"
+                  className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-carbon-900 dark:hover:bg-carbon-800 dark:text-slate-300"
                   title={t.nav.signOut}
                 >
                   <LogOut className="h-4 w-4" />
@@ -156,7 +170,7 @@ const AppShell: React.FC = () => {
                   if (u) navigate({ view: 'workshop' });
                 }}
                 disabled={signingIn}
-                className="rounded-xl bg-biciora-600 hover:bg-biciora-700 text-white text-xs font-bold px-3.5 py-2 transition disabled:opacity-50"
+                className="biciora-btn-primary text-xs px-3.5 py-2"
               >
                 {t.nav.signIn}
               </button>
@@ -165,25 +179,37 @@ const AppShell: React.FC = () => {
         </div>
 
         {/* Mobile bottom-row nav */}
-        <div className="md:hidden flex items-center justify-around border-t border-slate-100 px-2 py-1.5 bg-white text-[11px] font-bold">
+        <div className="md:hidden flex items-center justify-around border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 bg-white dark:bg-carbon-950 text-[11px] font-bold">
           <button
             type="button"
             onClick={() => navigate({ view: 'workshop' })}
-            className={`px-3 py-1 rounded-lg ${route.view === 'workshop' ? 'bg-biciora-50 text-biciora-700' : 'text-slate-600'}`}
+            className={`px-3 py-1 rounded-lg ${
+              route.view === 'workshop'
+                ? 'bg-neon-400/15 text-neon-700 dark:text-neon-400'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
           >
             {t.nav.workshop}
           </button>
           <button
             type="button"
             onClick={() => navigate({ view: 'tracker' })}
-            className={`px-3 py-1 rounded-lg ${route.view === 'tracker' ? 'bg-biciora-50 text-biciora-700' : 'text-slate-600'}`}
+            className={`px-3 py-1 rounded-lg ${
+              route.view === 'tracker'
+                ? 'bg-aimpb-500/15 text-aimpb-700 dark:text-aimpb-400'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
           >
             {t.nav.tracker}
           </button>
           <button
             type="button"
             onClick={() => navigate({ view: 'directory' })}
-            className={`px-3 py-1 rounded-lg ${route.view === 'directory' ? 'bg-biciora-50 text-biciora-700' : 'text-slate-600'}`}
+            className={`px-3 py-1 rounded-lg ${
+              route.view === 'directory'
+                ? 'bg-aimpb-500/15 text-aimpb-700 dark:text-aimpb-400'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
           >
             {t.nav.directory}
           </button>
@@ -192,14 +218,14 @@ const AppShell: React.FC = () => {
 
       {/* Embedded preview / popup blocked fallback banner */}
       {!user && (needsStandaloneBrowser || authError) && (
-        <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950">
+        <div className="no-print bg-aimpb-950/90 border-b border-aimpb-500/30 px-4 py-2.5 text-xs text-aimpb-100">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>{t.common.popupHint}</span>
             <a
               href={standaloneUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 text-white font-bold px-3 py-1.5 hover:bg-amber-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-neon-400 text-carbon-950 font-extrabold px-3 py-1.5 hover:bg-neon-300"
             >
               <span>{t.nav.openBrowser}</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -225,15 +251,16 @@ const AppShell: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="no-print border-t border-slate-200 bg-white mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="no-print border-t border-slate-200 dark:border-slate-800/90 bg-white dark:bg-carbon-950 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <div>
-            <strong className="text-slate-800">Biciora</strong> · {t.brand.initiative} (
+            <strong className="text-slate-900 dark:text-white">Biciora</strong> ·{' '}
+            {t.brand.initiative} (
             <a
               href="https://www.aimpb.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline hover:text-biciora-700"
+              className="text-aimpb-600 dark:text-aimpb-400 underline hover:text-neon-500"
             >
               www.aimpb.org
             </a>
@@ -245,7 +272,7 @@ const AppShell: React.FC = () => {
               href="https://github.com/AIMPBorg/biciora"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-slate-700 hover:text-biciora-700 underline"
+              className="font-bold text-slate-800 dark:text-neon-400 hover:underline"
             >
               GitHub
             </a>
@@ -257,11 +284,13 @@ const AppShell: React.FC = () => {
 };
 
 export const App: React.FC = () => (
-  <I18nProvider>
-    <AuthProvider>
-      <AppShell />
-    </AuthProvider>
-  </I18nProvider>
+  <ThemeProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
+    </I18nProvider>
+  </ThemeProvider>
 );
 
 export default App;
